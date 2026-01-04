@@ -1,0 +1,43 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="96" y1="64" x2="416" y2="448" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2E3644"/>
+      <stop offset="1" stop-color="#151C28"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="140" y1="146" x2="380" y2="372" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F98E1B"/>
+      <stop offset="1" stop-color="#FCB457"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(404 120) rotate(135) scale(140)">
+      <stop stop-color="#FCB457" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FCB457" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softShadow" x="0" y="0" width="512" height="512" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="22" stdDeviation="28" flood-color="#0B0F14" flood-opacity="0.35"/>
+    </filter>
+    <filter id="ringGlow" x="0" y="0" width="512" height="512" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.55 0" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Base rounded square -->
+  <rect x="40" y="40" width="432" height="432" rx="112" fill="url(#bg)" filter="url(#softShadow)"/>
+
+  <!-- Highlight glow (top-right) -->
+  <circle cx="404" cy="120" r="140" fill="url(#glow)"/>
+
+  <!-- Lens group -->
+  <g>
+    <circle cx="256" cy="256" r="146" stroke="url(#ring)" stroke-width="20" filter="url(#ringGlow)"/>
+    <circle cx="256" cy="256" r="112" fill="#2A3646"/>
+    <circle cx="256" cy="256" r="78" fill="#111A27"/>
+  </g>
+
+  <!-- Spark star -->
+  <path d="M410 126c-11.3 1.9-19.2 9.8-21.1 21.1-1.9-11.3-9.8-19.2-21.1-21.1 11.3-1.9 19.2-9.8 21.1-21.1 1.9 11.3 9.8 19.2 21.1 21.1Z" fill="#FCB457"/>
+</svg>

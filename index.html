@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FOVA — AI Image Editing App</title>
+
+    <!-- Primary meta -->
+    <meta
+      name="description"
+      content="FOVA is an AI image editing app with Quick Styles, Smart Poses, Image to Live, Lens & Film, Copy Style, Retouch, Remove, Extend, and Upscale."
+    />
+
+    <!-- Social preview (edit URLs when hosting) -->
+    <meta property="og:title" content="FOVA — AI Image Editing App" />
+    <meta
+      property="og:description"
+      content="Make each snap Instagrammable. Change the look, generate poses, keep Live Photos, and clean up every detail—powered by AI."
+    />
+    <meta property="og:image" content="assets/Fova App banner.png" />
+    <meta property="og:type" content="website" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FOVA — AI Image Editing App" />
+    <meta
+      name="twitter:description"
+      content="Make each snap Instagrammable with AI editing tools."
+    />
+    <meta name="twitter:image" content="assets/Fova App banner.png" />
+
+    <link rel="icon" href="assets/Fova App Icon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        /* Logo-derived palette */
+        --accent: #F98E1B;
+        --accent-2: #FCB457;
+        --navy: #111A27;
+        --slate: #2E3644;
+
+        /* Neutrals */
+        --ink: #0B0F14;
+        --text: #121826;
+        --muted: #5B6472;
+        --line: #E7E9EE;
+        --surface: #FFFFFF;
+        --surface-2: #F7F8FA;
+
+        /* Effects */
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --radius-md: 16px;
+        --shadow-sm: 0 10px 28px rgba(17, 24, 39, 0.08);
+        --shadow-md: 0 18px 60px rgba(17, 24, 39, 0.12);
+        --shadow-lg: 0 24px 90px rgba(17, 24, 39, 0.16);
+
+        --grad-accent: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+        --grad-dark: linear-gradient(135deg, #2E3644 0%, #151C28 100%);
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: 'Outfit', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+        color: var(--text);
+        background: var(--surface);
+        line-height: 1.65;
+        overflow-x: hidden;
+      }
+
+      a { color: inherit; }
+
+      .container {
+        width: min(1160px, 92vw);
+        margin: 0 auto;
+      }
+
+      /* Subtle background glow */
+      .bg-glow {
+        position: fixed;
+        inset: -20vh -20vw auto auto;
+        width: 70vw;
+        height: 70vw;
+        background: radial-gradient(circle at 30% 30%, rgba(249, 142, 27, 0.22) 0%, rgba(249, 142, 27, 0.0) 55%),
+                    radial-gradient(circle at 60% 60%, rgba(252, 180, 87, 0.18) 0%, rgba(252, 180, 87, 0.0) 60%);
+        pointer-events: none;
+        z-index: 0;
+        filter: blur(18px);
+      }
+
+      /* Nav */
+      nav {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 100;
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(231, 233, 238, 0.9);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 0;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        flex: 0 0 auto;
+      }
+
+      .brand-name {
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        font-size: 16px;
+      }
+
+      .brand-name span {
+        background: var(--grad-accent);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        list-style: none;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 14px;
+        padding: 10px 8px;
+        border-radius: 12px;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--text);
+        background: rgba(247, 248, 250, 0.9);
+      }
+
+      .nav-cta {
+        text-decoration: none;
+        color: white;
+        font-weight: 700;
+        font-size: 14px;
+        padding: 12px 16px;
+        border-radius: 999px;
+        background: var(--grad-accent);
+        box-shadow: 0 14px 40px rgba(249, 142, 27, 0.22);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        white-space: nowrap;
+      }
+
+      .nav-cta:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 55px rgba(249, 142, 27, 0.28);
+      }
+
+      /* Hero */
+      header.hero {
+        position: relative;
+        padding: 120px 0 56px;
+        z-index: 1;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 34px;
+        align-items: center;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        background: rgba(247, 248, 250, 0.9);
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
+
+      .pill .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--grad-accent);
+      }
+
+      h1 {
+        font-size: clamp(36px, 5vw, 56px);
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+        margin-bottom: 14px;
+      }
+
+      h1 .accent {
+        background: var(--grad-accent);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .hero-sub {
+        font-size: 18px;
+        color: var(--muted);
+        max-width: 52ch;
+        margin-bottom: 22px;
+      }
+
+      .cta-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 18px;
+        border-radius: 999px;
+        font-weight: 800;
+        text-decoration: none;
+        font-size: 14px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border 0.2s ease;
+      }
+
+      .btn-primary {
+        background: var(--grad-accent);
+        color: white;
+        box-shadow: 0 18px 60px rgba(249, 142, 27, 0.22);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 24px 75px rgba(249, 142, 27, 0.30);
+      }
+
+      .btn-ghost {
+        background: rgba(247, 248, 250, 0.9);
+        border: 1px solid var(--line);
+        color: var(--text);
+      }
+
+      .btn-ghost:hover {
+        transform: translateY(-1px);
+        background: #fff;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .micro {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        color: var(--muted);
+        font-weight: 650;
+        font-size: 13px;
+      }
+
+      .chip {
+        border: 1px solid var(--line);
+        background: #fff;
+        padding: 8px 10px;
+        border-radius: 999px;
+      }
+
+      .hero-media {
+        position: relative;
+      }
+
+      .banner {
+        width: 100%;
+        height: auto;
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(231, 233, 238, 0.95);
+        box-shadow: var(--shadow-md);
+        display: block;
+        background: #fff;
+      }
+
+      .hero-media::after {
+        content: "";
+        position: absolute;
+        inset: -14px;
+        border-radius: calc(var(--radius-xl) + 12px);
+        background: radial-gradient(circle at 70% 25%, rgba(249, 142, 27, 0.16) 0%, rgba(249, 142, 27, 0) 55%),
+                    radial-gradient(circle at 40% 70%, rgba(252, 180, 87, 0.14) 0%, rgba(252, 180, 87, 0) 62%);
+        z-index: -1;
+        filter: blur(14px);
+      }
+
+      /* Section */
+      section {
+        padding: 72px 0;
+        position: relative;
+        z-index: 1;
+      }
+
+      .section-head {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 26px;
+        max-width: 70ch;
+      }
+
+      .kicker {
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: rgba(91, 100, 114, 0.95);
+      }
+
+      h2 {
+        font-size: clamp(26px, 3.4vw, 40px);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+
+      h2 .accent {
+        background: var(--grad-accent);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .section-sub {
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      /* Feature grid */
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 16px;
+      }
+
+      .card {
+        grid-column: span 4;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        padding: 18px;
+        box-shadow: none;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        overflow: hidden;
+        position: relative;
+        min-height: 174px;
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+        background: #fff;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 100%;
+        height: 3px;
+        background: var(--grad-accent);
+        opacity: 0.9;
+      }
+
+      .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      .icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        background: var(--grad-dark);
+        color: white;
+        box-shadow: 0 10px 30px rgba(17, 24, 39, 0.14);
+      }
+
+      .badge {
+        font-weight: 800;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        color: rgba(18, 24, 38, 0.7);
+      }
+
+      .card h3 {
+        font-size: 18px;
+        line-height: 1.18;
+        margin-bottom: 8px;
+        letter-spacing: -0.01em;
+      }
+
+      .card p {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      /* How it works */
+      .how {
+        background: linear-gradient(180deg, rgba(247, 248, 250, 0.6) 0%, rgba(247, 248, 250, 0.0) 100%);
+        border-top: 1px solid rgba(231, 233, 238, 0.7);
+        border-bottom: 1px solid rgba(231, 233, 238, 0.7);
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 16px;
+        margin-top: 18px;
+      }
+
+      .step {
+        grid-column: span 4;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--line);
+        background: #fff;
+        padding: 18px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .step-num {
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: var(--grad-accent);
+        color: white;
+        font-weight: 900;
+        margin-bottom: 10px;
+      }
+
+      .step h3 {
+        font-size: 18px;
+        margin-bottom: 8px;
+        letter-spacing: -0.01em;
+      }
+
+      .step p {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      /* Made for */
+      .made-for {
+        background: var(--grad-dark);
+        color: rgba(255, 255, 255, 0.92);
+        overflow: hidden;
+      }
+
+      .made-for .kicker { color: rgba(255, 255, 255, 0.72); }
+      .made-for h2 { color: white; }
+      .made-for .section-sub { color: rgba(255, 255, 255, 0.74); }
+
+      .made-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .made-item {
+        grid-column: span 6;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .made-item strong {
+        font-size: 15px;
+        letter-spacing: -0.01em;
+      }
+
+      .made-tag {
+        color: rgba(255, 255, 255, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 7px 10px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 12px;
+        background: rgba(17, 26, 39, 0.35);
+        white-space: nowrap;
+      }
+
+      /* FAQ */
+      .faq {
+        padding-bottom: 90px;
+      }
+
+      .faq-list {
+        display: grid;
+        gap: 10px;
+        margin-top: 10px;
+        max-width: 880px;
+      }
+
+      .faq-item {
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .faq-q {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 18px;
+        cursor: pointer;
+        font-weight: 800;
+        gap: 14px;
+      }
+
+      .faq-plus {
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: var(--grad-accent);
+        color: white;
+        font-weight: 900;
+        flex: 0 0 auto;
+        transition: transform 0.2s ease;
+      }
+
+      .faq-a {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.35s ease;
+        background: #fff;
+        border-top: 1px solid var(--line);
+      }
+
+      .faq-a p {
+        padding: 0 18px 16px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .faq-item.active .faq-a { max-height: 220px; }
+      .faq-item.active .faq-plus { transform: rotate(45deg); }
+
+      /* Final CTA */
+      .final {
+        padding: 70px 0 80px;
+      }
+
+      .cta-panel {
+        border-radius: calc(var(--radius-xl) + 6px);
+        background: var(--grad-dark);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        padding: 28px;
+        box-shadow: var(--shadow-lg);
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 18px;
+        align-items: center;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .cta-panel::before {
+        content: "";
+        position: absolute;
+        inset: -120px -80px auto auto;
+        width: 360px;
+        height: 360px;
+        background: radial-gradient(circle at 30% 30%, rgba(249, 142, 27, 0.35) 0%, rgba(249, 142, 27, 0.0) 60%),
+                    radial-gradient(circle at 60% 60%, rgba(252, 180, 87, 0.26) 0%, rgba(252, 180, 87, 0.0) 62%);
+        filter: blur(14px);
+      }
+
+      .cta-panel h2 { margin-bottom: 8px; }
+      .cta-panel p { color: rgba(255, 255, 255, 0.74); max-width: 64ch; }
+
+      .cta-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: stretch;
+        min-width: 240px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .btn-white {
+        background: #fff;
+        color: #131A26;
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.25);
+      }
+
+      .btn-white:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 22px 80px rgba(0, 0, 0, 0.30);
+      }
+
+      .tiny {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.70);
+        text-align: center;
+      }
+
+      /* Footer */
+      footer {
+        border-top: 1px solid rgba(231, 233, 238, 0.8);
+        padding: 26px 0 34px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .footer-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .footer-mark {
+        width: 22px;
+        height: 22px;
+        border-radius: 8px;
+      }
+
+      /* Reveal animation */
+      .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 0.55s ease, transform 0.55s ease;
+      }
+
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Responsive */
+      @media (max-width: 980px) {
+        .hero-grid { grid-template-columns: 1fr; }
+        .hero-media { order: -1; }
+        .nav-links { display: none; }
+      }
+
+      @media (max-width: 860px) {
+        .card { grid-column: span 6; }
+        .step { grid-column: span 12; }
+        .made-item { grid-column: span 12; }
+        .cta-panel { grid-template-columns: 1fr; }
+        .cta-actions { min-width: unset; }
+      }
+
+      @media (max-width: 520px) {
+        header.hero { padding: 110px 0 40px; }
+        .card { grid-column: span 12; }
+        .btn { width: 100%; }
+        .cta-row { width: 100%; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <!-- NAV -->
+    <nav>
+      <div class="container nav-inner">
+        <a class="brand" href="#top" aria-label="FOVA home">
+          <!-- Redesigned vector mark (matches the icon color system) -->
+          <svg
+            class="brand-mark"
+            viewBox="0 0 64 64"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="FOVA logo"
+          >
+            <defs>
+              <linearGradient
+                id="m_bg"
+                x1="10"
+                y1="8"
+                x2="54"
+                y2="58"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop stop-color="#2E3644" />
+                <stop offset="1" stop-color="#151C28" />
+              </linearGradient>
+              <linearGradient
+                id="m_ring"
+                x1="18"
+                y1="18"
+                x2="50"
+                y2="50"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop stop-color="#F98E1B" />
+                <stop offset="1" stop-color="#FCB457" />
+              </linearGradient>
+            </defs>
+            <rect
+              x="5"
+              y="5"
+              width="54"
+              height="54"
+              rx="16"
+              fill="url(#m_bg)"
+            />
+            <circle
+              cx="32"
+              cy="32"
+              r="18"
+              stroke="url(#m_ring)"
+              stroke-width="4"
+            />
+            <circle cx="32" cy="32" r="13" fill="#2A3646" />
+            <circle cx="32" cy="32" r="9" fill="#111A27" />
+            <path
+              d="M51 18c-2.8.5-4.8 2.4-5.3 5.3-.5-2.8-2.4-4.8-5.3-5.3 2.8-.5 4.8-2.4 5.3-5.3.5 2.8 2.4 4.8 5.3 5.3Z"
+              fill="#FCB457"
+            />
+          </svg>
+          <div class="brand-name"><span>FOVA</span></div>
+        </a>
+
+        <ul class="nav-links" aria-label="Site">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#made">Made for</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+
+        <a class="nav-cta" href="#download">Download</a>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="pill">
+            <span class="dot" aria-hidden="true"></span> AI image editing app
+          </div>
+          <h1>Make each snap <span class="accent">Instagrammable</span>.</h1>
+          <p class="hero-sub">
+            Quick Styles, Smart Poses, Lens &amp; Film, Copy Style, Retouch,
+            Remove, Extend, Upscale, and Image to Live—built to keep your edits
+            clean and consistent.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#download"
+              >Download on the App Store</a
+            >
+            <a class="btn btn-ghost" href="#features">Explore features</a>
+          </div>
+
+          <div class="micro" aria-label="Highlights">
+            <span class="chip">Quick Styles</span>
+            <span class="chip">Smart Poses</span>
+            <span class="chip">Lens &amp; Film</span>
+            <span class="chip">Remove</span>
+            <span class="chip">Upscale</span>
+          </div>
+        </div>
+
+        <div class="hero-media reveal">
+          <!-- Use the provided banner as the hero visual -->
+          <img
+            class="banner"
+            src="assets/Fova App banner.png"
+            alt="FOVA banner: Make Each Snap Instagrammable"
+          />
+        </div>
+      </div>
+    </header>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="kicker">FEATURES</div>
+          <h2>
+            Your full AI editing toolkit—<span class="accent">in one app</span>.
+          </h2>
+          <p class="section-sub">
+            Everything here maps directly to a tool inside FOVA.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="card reveal">
+            <div class="card-top">
+              <div class="icon" aria-hidden="true">✨</div>
+              <div class="badge">01</div>
+            </div>
+            <h3>Quick Styles</h3>
+            <p>
+              Give your photo a different look in one tap—switch moods, tones,
+              and finishes without tweaking sliders.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-top">
+              <div class="icon" aria-hidden="true">🧍</div>
+              <div class="badge">02</div>
+            </div>
+            <h3>Smart Poses</h3>
+            <p>
+              Generate good-looking pose ideas for people who don’t know how to
+              pose—simple, actionable guidance you can follow.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-top">
+              <div class="icon" aria-hidden="true">🟡</div>
+              <div class="badge">03</div>
+            </div>
+            <h3>Image to Live</h3>
+            <p>
+              Live Photos can be hard to edit—so edit the still image first,
+              then turn the edited image into a Live-style result.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-top">
+              <div class="icon" aria-hidden="true">📷</div>
+              <div class="badge">04</div>
+            </div>
+            <h3>Lens &amp; Film</h3>
+            <p>
+              Simulate different lenses and film stocks—bring lens character,
+              film color, texture, and grain into your edits.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-top">
+              <div class="icon" aria-hidden="true">🎛️</div>
+              <div class="badge">05</div>
+            </div>
+            <h3>Copy Style</h3>
+            <p>
+              Copy the look of a reference image—match tone and mood so your
+              photos feel consistent across lighting and locations.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-top">
+              <div class="icon" aria-hidden="true">🪄</div>
+              <div class="badge">06</div>
+            </div>
+            <h3>Retouch</h3>
+            <p>
+              Put your edited face onto the unedited shot—carry your preferred
+              face retouch to another image without starting over.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-top">
+              <div class="icon" aria-hidden="true">🧽</div>
+              <div class="badge">07</div>
+            </div>
+            <h3>Remove</h3>
+            <p>
+              Remove unwanted people, objects, and distractions to keep the
+              frame clean and intentional.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-top">
+              <div class="icon" aria-hidden="true">🧩</div>
+              <div class="badge">08</div>
+            </div>
+            <h3>Extend</h3>
+            <p>
+              Extend your image beyond the original frame—fix tight crops, add
+              space, and reframe without reshooting.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-top">
+              <div class="icon" aria-hidden="true">🔎</div>
+              <div class="badge">09</div>
+            </div>
+            <h3>Upscale</h3>
+            <p>
+              Increase clarity and resolution—sharpen details so your images
+              stay crisp when you zoom, share, or export.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how" id="how">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="kicker">WORKFLOW</div>
+          <h2>Fast edits, <span class="accent">clean results</span>.</h2>
+          <p class="section-sub">
+            A simple flow—whether you want a new look, a better pose, or a clean
+            background.
+          </p>
+        </div>
+
+        <div class="steps">
+          <div class="step reveal">
+            <div class="step-num">1</div>
+            <h3>Pick a photo</h3>
+            <p>
+              Start with any image from your camera roll—no setup, no templates
+              required.
+            </p>
+          </div>
+          <div class="step reveal">
+            <div class="step-num">2</div>
+            <h3>Choose a tool</h3>
+            <p>
+              Quick Styles, Lens &amp; Film, Copy Style, Retouch, Remove,
+              Extend, Upscale—or generate Smart Poses when you’re stuck.
+            </p>
+          </div>
+          <div class="step reveal">
+            <div class="step-num">3</div>
+            <h3>Export (and keep Live)</h3>
+            <p>
+              Export your edit—or use Image to Live to recreate a Live-style
+              result after you’ve finished editing the still image.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MADE FOR -->
+    <section class="made-for" id="made">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="kicker">MADE FOR</div>
+          <h2>Built for <span class="accent">how you actually post</span>.</h2>
+          <p class="section-sub">Keep this section as requested.</p>
+        </div>
+
+        <div class="made-grid">
+          <div class="made-item reveal">
+            <strong>Social content</strong>
+            <span class="made-tag">Stories / Reels / Shorts</span>
+          </div>
+          <div class="made-item reveal">
+            <strong>Travel &amp; daily life</strong>
+            <span class="made-tag">Fast edits</span>
+          </div>
+          <div class="made-item reveal">
+            <strong>Portraits &amp; outfits</strong>
+            <span class="made-tag">Retouch</span>
+          </div>
+          <div class="made-item reveal">
+            <strong>Product &amp; brand visuals</strong>
+            <span class="made-tag">Clean frames</span>
+          </div>
+          <div class="made-item reveal">
+            <strong>Consistent aesthetics</strong>
+            <span class="made-tag">Copy Style</span>
+          </div>
+          <div class="made-item reveal">
+            <strong>No learning curve</strong>
+            <span class="made-tag">AI tools</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq" id="faq">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="kicker">FAQ</div>
+          <h2>Questions, <span class="accent">answered</span>.</h2>
+          <p class="section-sub">
+            Short, direct answers—so the page stays focused on the tools.
+          </p>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item reveal">
+            <div class="faq-q">
+              What does “Quick Styles” mean?
+              <span class="faq-plus">+</span>
+            </div>
+            <div class="faq-a">
+              <p>
+                Quick Styles gives your photo a different look—one tap to switch
+                mood, tone, and finish without manual adjustments.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <div class="faq-q">
+              How is “Image to Live” different from editing a Live Photo?
+              <span class="faq-plus">+</span>
+            </div>
+            <div class="faq-a">
+              <p>
+                Instead of editing the Live Photo directly, you edit the still
+                image first—then create a Live-style result after your edit is
+                done.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <div class="faq-q">
+              What is “Retouch”?
+              <span class="faq-plus">+</span>
+            </div>
+            <div class="faq-a">
+              <p>
+                It transfers your preferred face retouch onto the unedited
+                shot—so you can keep the face edit you like while using another
+                frame.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <div class="faq-q">
+              Can I keep my feed consistent across different lighting?
+              <span class="faq-plus">+</span>
+            </div>
+            <div class="faq-a">
+              <p>
+                Yes—use Copy Style and Lens &amp; Film to match tone, mood, and
+                texture across photos from different locations and times.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final" id="download">
+      <div class="container">
+        <div class="cta-panel reveal">
+          <div style="position: relative; z-index: 1;">
+            <h2>
+              Ready to make each snap
+              <span class="accent">Instagrammable</span>?
+            </h2>
+            <p>
+              Download FOVA and try it on the photo you were about to skip. Use
+              styles, film looks, pose ideas, cleanup tools, and high-res
+              export—without the busywork.
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-white" href="#">Download on the App Store</a>
+            <a class="btn btn-ghost" href="#features">See all features</a>
+            <div class="tiny">
+              Replace the download link with your App Store URL.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container footer-inner">
+        <div class="footer-left">
+          <img
+            class="footer-mark"
+            src="assets/Fova App Icon.png"
+            alt="FOVA app icon"
+          />
+          <strong style="color: var(--text); letter-spacing: 0.08em;"
+            >FOVA</strong
+          >
+        </div>
+        <div>© <span id="year"></span> FOVA. All rights reserved.</div>
+      </div>
+    </footer>
+
+    <script>
+      // Footer year
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      // Smooth scroll
+      document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', (e) => {
+          const href = a.getAttribute('href');
+          if (!href || href === '#') return;
+          const target = document.querySelector(href);
+          if (!target) return;
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // FAQ accordion
+      document.querySelectorAll('.faq-q').forEach(q => {
+        q.addEventListener('click', () => {
+          const item = q.closest('.faq-item');
+          const wasActive = item.classList.contains('active');
+          document.querySelectorAll('.faq-item').forEach(x => x.classList.remove('active'));
+          if (!wasActive) item.classList.add('active');
+        });
+      });
+
+      // Reveal on scroll
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    </script>
+  </body>
+</html>

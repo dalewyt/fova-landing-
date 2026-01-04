@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fova – One Tap Photo Magic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+          --coral: #FF6B6B;
+          --peach: #FECA57;
+          --mint: #5CD9A4;
+          --sky: #54A0FF;
+          --lavender: #A29BFE;
+          --pink: #FD79A8;
+          --cream: #FFF9F0;
+          --deep: #2D3436;
+          --shadow-soft: 0 4px 20px rgba(0,0,0,0.08);
+          --shadow-medium: 0 8px 40px rgba(0,0,0,0.12);
+          --shadow-dimensional: 0 20px 60px rgba(0,0,0,0.15), 0 8px 20px rgba(0,0,0,0.1);
+          --gradient-sunset: linear-gradient(135deg, #FF6B6B 0%, #FECA57 50%, #FD79A8 100%);
+          --gradient-ocean: linear-gradient(135deg, #54A0FF 0%, #5CD9A4 50%, #A29BFE 100%);
+          --gradient-dreamy: linear-gradient(135deg, #FD79A8 0%, #A29BFE 50%, #54A0FF 100%);
+      }
+
+      * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+      }
+
+      body {
+          font-family: 'Outfit', sans-serif;
+          background: var(--cream);
+          color: var(--deep);
+          line-height: 1.7;
+          overflow-x: hidden;
+      }
+
+      /* Floating decorative elements */
+      .floating-shape {
+          position: absolute;
+          border-radius: 50%;
+          filter: blur(60px);
+          opacity: 0.6;
+          z-index: 0;
+          animation: float 8s ease-in-out infinite;
+      }
+
+      @keyframes float {
+          0%, 100% { transform: translateY(0) rotate(0deg); }
+          50% { transform: translateY(-30px) rotate(5deg); }
+      }
+
+      @keyframes slideUp {
+          from { opacity: 0; transform: translateY(40px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes scaleIn {
+          from { opacity: 0; transform: scale(0.9); }
+          to { opacity: 1; transform: scale(1); }
+      }
+
+      @keyframes shimmer {
+          0% { background-position: -200% center; }
+          100% { background-position: 200% center; }
+      }
+
+      /* Navigation */
+      nav {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 1000;
+          padding: 1.5rem 3rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          backdrop-filter: blur(20px);
+          background: rgba(255, 249, 240, 0.8);
+          border-bottom: 1px solid rgba(0,0,0,0.05);
+      }
+
+      .logo {
+          font-family: 'Playfair Display', serif;
+          font-size: 2rem;
+          font-weight: 700;
+          background: var(--gradient-sunset);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+      }
+
+      .nav-links {
+          display: flex;
+          gap: 2.5rem;
+          list-style: none;
+      }
+
+      .nav-links a {
+          text-decoration: none;
+          color: var(--deep);
+          font-weight: 500;
+          font-size: 0.95rem;
+          transition: all 0.3s ease;
+          position: relative;
+      }
+
+      .nav-links a::after {
+          content: '';
+          position: absolute;
+          bottom: -4px;
+          left: 0;
+          width: 0;
+          height: 2px;
+          background: var(--gradient-sunset);
+          transition: width 0.3s ease;
+      }
+
+      .nav-links a:hover::after {
+          width: 100%;
+      }
+
+      .cta-nav {
+          background: var(--gradient-sunset);
+          color: white !important;
+          padding: 0.75rem 1.75rem;
+          border-radius: 50px;
+          font-weight: 600;
+          box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+          transition: all 0.3s ease;
+      }
+
+      .cta-nav:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+      }
+
+      .cta-nav::after {
+          display: none;
+      }
+
+      /* Hero Section */
+      .hero {
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          padding: 8rem 5% 5rem;
+          position: relative;
+          overflow: hidden;
+      }
+
+      .hero .floating-shape:nth-child(1) {
+          width: 400px;
+          height: 400px;
+          background: var(--coral);
+          top: 10%;
+          right: -100px;
+          animation-delay: 0s;
+      }
+
+      .hero .floating-shape:nth-child(2) {
+          width: 300px;
+          height: 300px;
+          background: var(--lavender);
+          bottom: 10%;
+          left: -50px;
+          animation-delay: 2s;
+      }
+
+      .hero .floating-shape:nth-child(3) {
+          width: 200px;
+          height: 200px;
+          background: var(--mint);
+          top: 30%;
+          left: 30%;
+          animation-delay: 4s;
+      }
+
+      .hero-content {
+          max-width: 700px;
+          position: relative;
+          z-index: 1;
+          animation: slideUp 1s ease-out;
+      }
+
+      .hero-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          background: white;
+          padding: 0.5rem 1rem;
+          border-radius: 50px;
+          font-size: 0.85rem;
+          font-weight: 500;
+          box-shadow: var(--shadow-soft);
+          margin-bottom: 2rem;
+      }
+
+      .hero-badge::before {
+          content: '✨';
+      }
+
+      h1 {
+          font-family: 'Playfair Display', serif;
+          font-size: clamp(3rem, 7vw, 5.5rem);
+          line-height: 1.1;
+          margin-bottom: 1.5rem;
+          font-weight: 700;
+      }
+
+      h1 span {
+          background: var(--gradient-sunset);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+      }
+
+      .hero-subtitle {
+          font-size: 1.35rem;
+          color: #636e72;
+          margin-bottom: 2.5rem;
+          max-width: 540px;
+      }
+
+      .hero-cta {
+          display: inline-flex;
+          align-items: center;
+          gap: 1rem;
+          background: var(--gradient-sunset);
+          color: white;
+          padding: 1.25rem 2.5rem;
+          border-radius: 60px;
+          font-size: 1.1rem;
+          font-weight: 600;
+          text-decoration: none;
+          box-shadow: var(--shadow-dimensional);
+          transition: all 0.4s ease;
+      }
+
+      .hero-cta:hover {
+          transform: translateY(-4px) scale(1.02);
+          box-shadow: 0 25px 70px rgba(255, 107, 107, 0.35);
+      }
+
+      .hero-cta svg {
+          transition: transform 0.3s ease;
+      }
+
+      .hero-cta:hover svg {
+          transform: translateX(5px);
+      }
+
+      .hero-visual {
+          position: absolute;
+          right: 5%;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 45%;
+          max-width: 550px;
+          z-index: 1;
+          animation: scaleIn 1s ease-out 0.3s both;
+      }
+
+      .phone-mockup {
+          position: relative;
+          background: linear-gradient(145deg, #2D3436 0%, #1a1a1a 100%);
+          border-radius: 45px;
+          padding: 12px;
+          box-shadow: var(--shadow-dimensional), inset 0 0 0 2px rgba(255,255,255,0.1);
+          transform: perspective(1000px) rotateY(-8deg) rotateX(2deg);
+          transition: transform 0.5s ease;
+      }
+
+      .phone-mockup:hover {
+          transform: perspective(1000px) rotateY(-2deg) rotateX(0deg);
+      }
+
+      .phone-screen {
+          background: linear-gradient(180deg, #FFE5E5 0%, #FFF0E5 30%, #E5F0FF 70%, #F0E5FF 100%);
+          border-radius: 35px;
+          aspect-ratio: 9/19;
+          overflow: hidden;
+          position: relative;
+      }
+
+      .phone-notch {
+          position: absolute;
+          top: 8px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 100px;
+          height: 28px;
+          background: #1a1a1a;
+          border-radius: 20px;
+      }
+
+      .phone-content {
+          padding: 60px 20px 30px;
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 20px;
+      }
+
+      .demo-photo {
+          width: 85%;
+          aspect-ratio: 4/5;
+          background: linear-gradient(135deg, #FFD5D5 0%, #FFE5D5 50%, #D5E5FF 100%);
+          border-radius: 20px;
+          position: relative;
+          box-shadow: var(--shadow-medium);
+      }
+
+      .demo-photo::before {
+          content: '📸';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          font-size: 3rem;
+      }
+
+      .tap-indicator {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          background: var(--gradient-sunset);
+          color: white;
+          padding: 12px 24px;
+          border-radius: 30px;
+          font-weight: 600;
+          font-size: 0.9rem;
+          box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+      }
+
+      /* Features list in hero */
+      .hero-features {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 1rem;
+          margin-top: 3rem;
+      }
+
+      .hero-feature {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          background: white;
+          padding: 0.75rem 1.25rem;
+          border-radius: 50px;
+          font-size: 0.9rem;
+          box-shadow: var(--shadow-soft);
+      }
+
+      .hero-feature-icon {
+          width: 24px;
+          height: 24px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 0.8rem;
+      }
+
+      /* Problem Section */
+      .problem {
+          padding: 8rem 5%;
+          background: white;
+          position: relative;
+      }
+
+      .problem::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 150px;
+          background: linear-gradient(180deg, var(--cream) 0%, white 100%);
+      }
+
+      .section-header {
+          text-align: center;
+          max-width: 700px;
+          margin: 0 auto 4rem;
+          position: relative;
+          z-index: 1;
+      }
+
+      h2 {
+          font-family: 'Playfair Display', serif;
+          font-size: clamp(2rem, 5vw, 3.5rem);
+          margin-bottom: 1.25rem;
+          line-height: 1.2;
+      }
+
+      h2 span {
+          font-style: italic;
+          color: var(--coral);
+      }
+
+      .section-subtitle {
+          font-size: 1.15rem;
+          color: #636e72;
+      }
+
+      .problem-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          gap: 1.5rem;
+          max-width: 1200px;
+          margin: 0 auto;
+      }
+
+      .problem-card {
+          background: linear-gradient(145deg, #fff 0%, #f8f9fa 100%);
+          padding: 2rem;
+          border-radius: 24px;
+          border: 1px solid rgba(0,0,0,0.05);
+          box-shadow: var(--shadow-soft);
+          transition: all 0.4s ease;
+          position: relative;
+          overflow: hidden;
+      }
+
+      .problem-card::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 4px;
+          background: var(--gradient-sunset);
+          transform: scaleX(0);
+          transition: transform 0.4s ease;
+      }
+
+      .problem-card:hover {
+          transform: translateY(-8px);
+          box-shadow: var(--shadow-dimensional);
+      }
+
+      .problem-card:hover::before {
+          transform: scaleX(1);
+      }
+
+      .problem-icon {
+          width: 60px;
+          height: 60px;
+          border-radius: 16px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.5rem;
+          margin-bottom: 1.25rem;
+      }
+
+      .problem-card:nth-child(1) .problem-icon { background: linear-gradient(135deg, #FFE5E5, #FFD5D5); }
+      .problem-card:nth-child(2) .problem-icon { background: linear-gradient(135deg, #FFF5E5, #FFE5D5); }
+      .problem-card:nth-child(3) .problem-icon { background: linear-gradient(135deg, #E5F5FF, #D5E5FF); }
+      .problem-card:nth-child(4) .problem-icon { background: linear-gradient(135deg, #F5E5FF, #E5D5FF); }
+
+      .problem-card h3 {
+          font-size: 1.15rem;
+          font-weight: 600;
+          margin-bottom: 0.75rem;
+      }
+
+      .problem-card p {
+          color: #636e72;
+          font-size: 0.95rem;
+      }
+
+      /* Solution Section */
+      .solution {
+          padding: 8rem 5%;
+          background: var(--gradient-dreamy);
+          position: relative;
+          overflow: hidden;
+      }
+
+      .solution::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      }
+
+      .solution .section-header {
+          color: white;
+      }
+
+      .solution h2 {
+          color: white;
+      }
+
+      .solution h2 span {
+          color: var(--peach);
+      }
+
+      .solution .section-subtitle {
+          color: rgba(255,255,255,0.85);
+      }
+
+      .solution-content {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 4rem;
+          max-width: 1200px;
+          margin: 0 auto;
+          position: relative;
+          z-index: 1;
+      }
+
+      .solution-steps {
+          display: flex;
+          flex-direction: column;
+          gap: 1.5rem;
+      }
+
+      .solution-step {
+          display: flex;
+          align-items: flex-start;
+          gap: 1.5rem;
+          background: rgba(255,255,255,0.95);
+          padding: 1.75rem;
+          border-radius: 20px;
+          box-shadow: var(--shadow-dimensional);
+          transition: all 0.4s ease;
+          max-width: 450px;
+      }
+
+      .solution-step:hover {
+          transform: translateX(10px);
+      }
+
+      .step-number {
+          width: 50px;
+          height: 50px;
+          min-width: 50px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 700;
+          font-size: 1.25rem;
+          color: white;
+      }
+
+      .solution-step:nth-child(1) .step-number { background: var(--coral); }
+      .solution-step:nth-child(2) .step-number { background: var(--peach); }
+      .solution-step:nth-child(3) .step-number { background: var(--mint); }
+
+      .step-content h3 {
+          font-size: 1.1rem;
+          font-weight: 600;
+          margin-bottom: 0.5rem;
+      }
+
+      .step-content p {
+          color: #636e72;
+          font-size: 0.95rem;
+      }
+
+      /* Features Section */
+      .features {
+          padding: 8rem 5%;
+          background: white;
+      }
+
+      .features-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+          gap: 2rem;
+          max-width: 1300px;
+          margin: 0 auto;
+      }
+
+      .feature-card {
+          background: var(--cream);
+          border-radius: 32px;
+          padding: 2.5rem;
+          position: relative;
+          overflow: hidden;
+          transition: all 0.5s ease;
+          border: 2px solid transparent;
+      }
+
+      .feature-card:hover {
+          transform: translateY(-10px);
+          box-shadow: var(--shadow-dimensional);
+      }
+
+      .feature-card:nth-child(1) { border-color: rgba(255, 107, 107, 0.2); }
+      .feature-card:nth-child(2) { border-color: rgba(84, 160, 255, 0.2); }
+      .feature-card:nth-child(3) { border-color: rgba(92, 217, 164, 0.2); }
+      .feature-card:nth-child(4) { border-color: rgba(254, 202, 87, 0.2); }
+      .feature-card:nth-child(5) { border-color: rgba(162, 155, 254, 0.2); }
+
+      .feature-number {
+          position: absolute;
+          top: 20px;
+          right: 25px;
+          font-family: 'Playfair Display', serif;
+          font-size: 4rem;
+          font-weight: 700;
+          opacity: 0.1;
+      }
+
+      .feature-icon {
+          width: 70px;
+          height: 70px;
+          border-radius: 20px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 2rem;
+          margin-bottom: 1.5rem;
+      }
+
+      .feature-card:nth-child(1) .feature-icon { background: linear-gradient(135deg, var(--coral), var(--peach)); }
+      .feature-card:nth-child(2) .feature-icon { background: linear-gradient(135deg, var(--sky), var(--mint)); }
+      .feature-card:nth-child(3) .feature-icon { background: linear-gradient(135deg, var(--mint), var(--sky)); }
+      .feature-card:nth-child(4) .feature-icon { background: linear-gradient(135deg, var(--peach), var(--coral)); }
+      .feature-card:nth-child(5) .feature-icon { background: linear-gradient(135deg, var(--lavender), var(--pink)); }
+
+      .feature-card h3 {
+          font-size: 1.35rem;
+          font-weight: 700;
+          margin-bottom: 0.75rem;
+      }
+
+      .feature-card > p {
+          color: #636e72;
+          margin-bottom: 1.5rem;
+      }
+
+      .feature-list {
+          list-style: none;
+      }
+
+      .feature-list li {
+          padding: 0.5rem 0;
+          padding-left: 1.5rem;
+          position: relative;
+          color: var(--deep);
+          font-size: 0.95rem;
+      }
+
+      .feature-list li::before {
+          content: '→';
+          position: absolute;
+          left: 0;
+          color: var(--coral);
+          font-weight: 600;
+      }
+
+      .feature-quote {
+          background: white;
+          padding: 1.25rem;
+          border-radius: 16px;
+          margin-top: 1.5rem;
+          font-style: italic;
+          color: #636e72;
+          border-left: 3px solid var(--coral);
+      }
+
+      /* Before/After Section */
+      .transformations {
+          padding: 8rem 5%;
+          background: linear-gradient(180deg, white 0%, var(--cream) 100%);
+      }
+
+      .transform-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+          gap: 2rem;
+          max-width: 1200px;
+          margin: 0 auto;
+      }
+
+      .transform-card {
+          background: white;
+          border-radius: 24px;
+          overflow: hidden;
+          box-shadow: var(--shadow-medium);
+          transition: all 0.4s ease;
+      }
+
+      .transform-card:hover {
+          transform: scale(1.02);
+          box-shadow: var(--shadow-dimensional);
+      }
+
+      .transform-visual {
+          height: 200px;
+          position: relative;
+          overflow: hidden;
+      }
+
+      .transform-before, .transform-after {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.5s ease;
+      }
+
+      .transform-before {
+          background: linear-gradient(135deg, #e0e0e0, #bdbdbd);
+      }
+
+      .transform-after {
+          background: var(--gradient-sunset);
+          clip-path: inset(0 50% 0 0);
+      }
+
+      .transform-card:hover .transform-after {
+          clip-path: inset(0 0 0 0);
+      }
+
+      .transform-label {
+          color: white;
+          font-weight: 600;
+          font-size: 0.85rem;
+          padding: 0.5rem 1rem;
+          background: rgba(0,0,0,0.3);
+          border-radius: 20px;
+      }
+
+      .transform-content {
+          padding: 1.75rem;
+      }
+
+      .transform-content h3 {
+          font-size: 1.15rem;
+          font-weight: 600;
+          margin-bottom: 1rem;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+      }
+
+      .transform-comparison {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 1rem;
+      }
+
+      .comparison-item {
+          padding: 1rem;
+          border-radius: 12px;
+          font-size: 0.9rem;
+      }
+
+      .comparison-before {
+          background: #f5f5f5;
+          color: #636e72;
+      }
+
+      .comparison-after {
+          background: linear-gradient(135deg, #FFE5E5, #FFF0E5);
+          color: var(--deep);
+      }
+
+      .comparison-label {
+          font-weight: 600;
+          font-size: 0.75rem;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          margin-bottom: 0.5rem;
+          display: block;
+      }
+
+      .comparison-before .comparison-label { color: #999; }
+      .comparison-after .comparison-label { color: var(--coral); }
+
+      /* Use Cases Section */
+      .use-cases {
+          padding: 8rem 5%;
+          background: var(--deep);
+          color: white;
+          position: relative;
+          overflow: hidden;
+      }
+
+      .use-cases::before {
+          content: '';
+          position: absolute;
+          top: -50%;
+          right: -20%;
+          width: 600px;
+          height: 600px;
+          background: var(--gradient-sunset);
+          border-radius: 50%;
+          filter: blur(150px);
+          opacity: 0.2;
+      }
+
+      .use-cases .section-header h2 {
+          color: white;
+      }
+
+      .use-cases .section-subtitle {
+          color: rgba(255,255,255,0.7);
+      }
+
+      .use-cases-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+          gap: 1.5rem;
+          max-width: 1100px;
+          margin: 0 auto;
+          position: relative;
+          z-index: 1;
+      }
+
+      .use-case-card {
+          background: rgba(255,255,255,0.05);
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(255,255,255,0.1);
+          border-radius: 24px;
+          padding: 2rem;
+          text-align: center;
+          transition: all 0.4s ease;
+      }
+
+      .use-case-card:hover {
+          background: rgba(255,255,255,0.1);
+          transform: translateY(-8px);
+          border-color: rgba(255,255,255,0.2);
+      }
+
+      .use-case-emoji {
+          font-size: 3rem;
+          margin-bottom: 1rem;
+          display: block;
+      }
+
+      .use-case-card h3 {
+          font-size: 1.2rem;
+          font-weight: 600;
+          margin-bottom: 0.75rem;
+      }
+
+      .use-case-card p {
+          color: rgba(255,255,255,0.7);
+          font-size: 0.95rem;
+      }
+
+      /* Testimonials */
+      .testimonials {
+          padding: 8rem 5%;
+          background: var(--cream);
+      }
+
+      .testimonials-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+          gap: 2rem;
+          max-width: 1200px;
+          margin: 0 auto;
+      }
+
+      .testimonial-card {
+          background: white;
+          padding: 2rem;
+          border-radius: 24px;
+          box-shadow: var(--shadow-soft);
+          position: relative;
+          transition: all 0.4s ease;
+      }
+
+      .testimonial-card:hover {
+          transform: translateY(-8px);
+          box-shadow: var(--shadow-dimensional);
+      }
+
+      .testimonial-card::before {
+          content: '"';
+          position: absolute;
+          top: 15px;
+          left: 25px;
+          font-family: 'Playfair Display', serif;
+          font-size: 5rem;
+          line-height: 1;
+          opacity: 0.1;
+      }
+
+      .testimonial-text {
+          font-size: 1.05rem;
+          line-height: 1.7;
+          margin-bottom: 1.5rem;
+          position: relative;
+          z-index: 1;
+      }
+
+      .testimonial-author {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+      }
+
+      .author-avatar {
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.25rem;
+      }
+
+      .testimonial-card:nth-child(1) .author-avatar { background: linear-gradient(135deg, #FFE5E5, #FFD5D5); }
+      .testimonial-card:nth-child(2) .author-avatar { background: linear-gradient(135deg, #E5F5FF, #D5E5FF); }
+      .testimonial-card:nth-child(3) .author-avatar { background: linear-gradient(135deg, #E5FFE5, #D5FFD5); }
+      .testimonial-card:nth-child(4) .author-avatar { background: linear-gradient(135deg, #FFF5E5, #FFE5D5); }
+
+      .author-info h4 {
+          font-weight: 600;
+          font-size: 1rem;
+      }
+
+      .author-info span {
+          color: #636e72;
+          font-size: 0.85rem;
+      }
+
+      /* FAQ Section */
+      .faq {
+          padding: 8rem 5%;
+          background: white;
+      }
+
+      .faq-grid {
+          max-width: 800px;
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+      }
+
+      .faq-item {
+          background: var(--cream);
+          border-radius: 20px;
+          overflow: hidden;
+          transition: all 0.3s ease;
+      }
+
+      .faq-question {
+          padding: 1.5rem 2rem;
+          cursor: pointer;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-weight: 600;
+          font-size: 1.05rem;
+      }
+
+      .faq-icon {
+          width: 30px;
+          height: 30px;
+          border-radius: 50%;
+          background: var(--gradient-sunset);
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: transform 0.3s ease;
+      }
+
+      .faq-item.active .faq-icon {
+          transform: rotate(45deg);
+      }
+
+      .faq-answer {
+          max-height: 0;
+          overflow: hidden;
+          transition: max-height 0.4s ease, padding 0.4s ease;
+      }
+
+      .faq-item.active .faq-answer {
+          max-height: 300px;
+      }
+
+      .faq-answer p {
+          padding: 0 2rem 1.5rem;
+          color: #636e72;
+          line-height: 1.7;
+      }
+
+      /* CTA Section */
+      .final-cta {
+          padding: 8rem 5%;
+          background: var(--gradient-sunset);
+          text-align: center;
+          position: relative;
+          overflow: hidden;
+      }
+
+      .final-cta::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+      }
+
+      .final-cta-content {
+          position: relative;
+          z-index: 1;
+          max-width: 700px;
+          margin: 0 auto;
+      }
+
+      .final-cta h2 {
+          color: white;
+          margin-bottom: 1rem;
+      }
+
+      .final-cta .section-subtitle {
+          color: rgba(255,255,255,0.9);
+          margin-bottom: 2.5rem;
+      }
+
+      .cta-button {
+          display: inline-flex;
+          align-items: center;
+          gap: 1rem;
+          background: white;
+          color: var(--coral);
+          padding: 1.25rem 2.5rem;
+          border-radius: 60px;
+          font-size: 1.15rem;
+          font-weight: 700;
+          text-decoration: none;
+          box-shadow: var(--shadow-dimensional);
+          transition: all 0.4s ease;
+      }
+
+      .cta-button:hover {
+          transform: translateY(-4px) scale(1.02);
+          box-shadow: 0 25px 70px rgba(0,0,0,0.2);
+      }
+
+      /* Footer */
+      footer {
+          background: var(--deep);
+          color: white;
+          padding: 4rem 5% 2rem;
+      }
+
+      .footer-content {
+          max-width: 1200px;
+          margin: 0 auto;
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          flex-wrap: wrap;
+          gap: 3rem;
+      }
+
+      .footer-brand .logo {
+          margin-bottom: 1rem;
+      }
+
+      .footer-brand p {
+          color: rgba(255,255,255,0.6);
+          max-width: 300px;
+      }
+
+      .footer-links h4 {
+          font-weight: 600;
+          margin-bottom: 1rem;
+      }
+
+      .footer-links ul {
+          list-style: none;
+      }
+
+      .footer-links a {
+          color: rgba(255,255,255,0.6);
+          text-decoration: none;
+          display: block;
+          padding: 0.35rem 0;
+          transition: color 0.3s ease;
+      }
+
+      .footer-links a:hover {
+          color: white;
+      }
+
+      .footer-bottom {
+          max-width: 1200px;
+          margin: 3rem auto 0;
+          padding-top: 2rem;
+          border-top: 1px solid rgba(255,255,255,0.1);
+          text-align: center;
+          color: rgba(255,255,255,0.4);
+          font-size: 0.9rem;
+      }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+          .hero-visual {
+              display: none;
+          }
+
+          .hero-content {
+              max-width: 100%;
+              text-align: center;
+          }
+
+          .hero-features {
+              justify-content: center;
+          }
+
+          .solution-content {
+              flex-direction: column;
+          }
+      }
+
+      @media (max-width: 768px) {
+          nav {
+              padding: 1rem 1.5rem;
+          }
+
+          .nav-links {
+              display: none;
+          }
+
+          .hero {
+              padding: 6rem 5% 3rem;
+          }
+
+          h1 {
+              font-size: 2.5rem;
+          }
+
+          h2 {
+              font-size: 2rem;
+          }
+
+          .features-grid {
+              grid-template-columns: 1fr;
+          }
+
+          .transform-comparison {
+              grid-template-columns: 1fr;
+          }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav>
+      <div class="logo">Fova</div>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How it Works</a></li>
+        <li><a href="#testimonials">Reviews</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#download" class="cta-nav">Download Free</a></li>
+      </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="floating-shape"></div>
+      <div class="floating-shape"></div>
+      <div class="floating-shape"></div>
+
+      <div class="hero-content">
+        <div class="hero-badge">Photo magic for real people</div>
+        <h1>Don't delete it <span>yet.</span></h1>
+        <p class="hero-subtitle">
+          Make every snap Instagrammable with one tap. Fova turns your "almost
+          deleted" photos into effortlessly postable ones — no editing skills
+          needed.
+        </p>
+        <a href="#download" class="hero-cta">
+          Try Fova Free
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </a>
+        <div class="hero-features">
+          <div class="hero-feature">
+            <div class="hero-feature-icon">✨</div>
+            Rescue "meh" photos
+          </div>
+          <div class="hero-feature">
+            <div class="hero-feature-icon">🎨</div>
+            Natural look, not filtered
+          </div>
+          <div class="hero-feature">
+            <div class="hero-feature-icon">📱</div>
+            Perfect for all platforms
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="phone-mockup">
+          <div class="phone-screen">
+            <div class="phone-notch"></div>
+            <div class="phone-content">
+              <div class="demo-photo"></div>
+              <div class="tap-indicator"><span>👆</span> One Tap Magic</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem Section -->
+    <section class="problem">
+      <div class="section-header">
+        <h2>
+          Your camera roll isn't bad. It's just… <span>almost there.</span>
+        </h2>
+        <p class="section-subtitle">Sound familiar?</p>
+      </div>
+
+      <div class="problem-grid">
+        <div class="problem-card">
+          <div class="problem-icon">📸</div>
+          <h3>Hundreds of photos, 3 feel "postable"</h3>
+          <p>
+            You take tons of photos on trips, nights out, and coffee runs — but
+            only a few ever make it to your feed.
+          </p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon">😅</div>
+          <h3>The "I'll edit this later" graveyard</h3>
+          <p>
+            Screenshots, maybes, and almost-good shots pile up. You know you'll
+            never actually get around to editing them.
+          </p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon">🎚️</div>
+          <h3>Editing apps feel like homework</h3>
+          <p>
+            Too many sliders, curves, and settings. Filters look fake. And who
+            has time to learn all of that anyway?
+          </p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon">💭</div>
+          <h3>Pressure to be "good at photos"</h3>
+          <p>
+            You don't need another skill to master. You just want your real
+            moments to look as good as they felt.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Solution Section -->
+    <section class="solution" id="how-it-works">
+      <div class="section-header">
+        <h2>From "probably deleting" to <span>"wait, I love this"</span></h2>
+        <p class="section-subtitle">
+          Fova is your one-tap glow-up before you post.
+        </p>
+      </div>
+
+      <div class="solution-content">
+        <div class="solution-steps">
+          <div class="solution-step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h3>Pick any photo</h3>
+              <p>
+                Choose one you're not happy with — even the ones you almost
+                deleted.
+              </p>
+            </div>
+          </div>
+          <div class="solution-step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h3>Tap once in Fova</h3>
+              <p>No tutorials, no sliders, no "advanced mode". Just one tap.</p>
+            </div>
+          </div>
+          <div class="solution-step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h3>Post with confidence</h3>
+              <p>
+                Watch it transform into something you'd proudly put on your feed
+                or Story.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+      <div class="section-header">
+        <h2>What Fova does for <span>your photos</span></h2>
+        <p class="section-subtitle">
+          A smarter way to make your real life look as good as it feels.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-number">01</div>
+          <div class="feature-icon">✨</div>
+          <h3>One-Tap Photo Rescue</h3>
+          <p>Take the pressure off every shot.</p>
+          <ul class="feature-list">
+            <li>Softens harsh, unflattering light</li>
+            <li>Lifts shadows so faces don't disappear</li>
+            <li>Adds gentle contrast for alive moments</li>
+            <li>Natural skin — never plastic or smoothed</li>
+          </ul>
+          <div class="feature-quote">
+            That photo you liked you in, but hated everything else? That's where
+            Fova shines.
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-number">02</div>
+          <div class="feature-icon">📐</div>
+          <h3>Smart Layout & Composition</h3>
+          <p>Because framing changes everything.</p>
+          <ul class="feature-list">
+            <li>Finds more flattering crops automatically</li>
+            <li>Gently reframes selfies & group photos</li>
+            <li>Perfect exports for IG, Stories, Reels, TikTok</li>
+          </ul>
+          <div class="feature-quote">
+            Suddenly looks "intentional" — like someone who knows angles took it
+            for you.
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-number">03</div>
+          <div class="feature-icon">🤳</div>
+          <h3>Pose Ideas & Guidance</h3>
+          <p>Stop overthinking your pose.</p>
+          <ul class="feature-list">
+            <li>Simple prompts for cafés, streets, mirrors</li>
+            <li>Solo shots, bestie pics, group moments</li>
+            <li>Natural poses that look like you</li>
+          </ul>
+          <div class="feature-quote">
+            You don't have to be a model. Just need a tiny nudge in the right
+            direction.
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-number">04</div>
+          <div class="feature-icon">🎬</div>
+          <h3>Subtle Motion for Stories</h3>
+          <p>Turn stills into tiny moving moments.</p>
+          <ul class="feature-list">
+            <li>Add gentle motion & shimmer effects</li>
+            <li>Perfect for Reels covers & TikTok intros</li>
+            <li>Feels like magic, not a loud effect</li>
+          </ul>
+          <div class="feature-quote">The vibe: effortless, not extra.</div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-number">05</div>
+          <div class="feature-icon">🎨</div>
+          <h3>Natural, High-End Aesthetic</h3>
+          <p>No more "this looks so filtered" reactions.</p>
+          <ul class="feature-list">
+            <li>Styles inspired by film & soft daylight</li>
+            <li>Editorial energy that still feels casual</li>
+            <li>Designed for daily posting, not experiments</li>
+          </ul>
+          <div class="feature-quote">
+            Fova doesn't change who you are. Just gives your photos the finish
+            they deserve.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transformations Section -->
+    <section class="transformations">
+      <div class="section-header">
+        <h2>See the <span>difference</span></h2>
+        <p class="section-subtitle">
+          You already know these photos in your camera roll.
+        </p>
+      </div>
+
+      <div class="transform-grid">
+        <div class="transform-card">
+          <div class="transform-visual">
+            <div class="transform-before">
+              <span class="transform-label">Before</span>
+            </div>
+            <div class="transform-after">
+              <span class="transform-label">After ✨</span>
+            </div>
+          </div>
+          <div class="transform-content">
+            <h3>🌅 Travel with washed-out sky</h3>
+            <div class="transform-comparison">
+              <div class="comparison-item comparison-before">
+                <span class="comparison-label">Before</span>
+                Flat white sky, face too dark, whole picture feels "meh"
+              </div>
+              <div class="comparison-item comparison-after">
+                <span class="comparison-label">With Fova</span>
+                Sky gets softness back, face lifted, looks like a real memory
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="transform-card">
+          <div class="transform-visual">
+            <div class="transform-before">
+              <span class="transform-label">Before</span>
+            </div>
+            <div class="transform-after">
+              <span class="transform-label">After ✨</span>
+            </div>
+          </div>
+          <div class="transform-content">
+            <h3>☕ Café with yellow lighting</h3>
+            <div class="transform-comparison">
+              <div class="comparison-item comparison-before">
+                <span class="comparison-label">Before</span>
+                Everything orange-yellow, latte looks sad, you do too
+              </div>
+              <div class="comparison-item comparison-after">
+                <span class="comparison-label">With Fova</span>
+                Warmth balanced, skin intentional, scene feels cozy
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="transform-card">
+          <div class="transform-visual">
+            <div class="transform-before">
+              <span class="transform-label">Before</span>
+            </div>
+            <div class="transform-after">
+              <span class="transform-label">After ✨</span>
+            </div>
+          </div>
+          <div class="transform-content">
+            <h3>👯 Group photos gone wrong</h3>
+            <div class="transform-comparison">
+              <div class="comparison-item comparison-before">
+                <span class="comparison-label">Before</span>
+                One blown out, one in shadow, one okay-ish
+              </div>
+              <div class="comparison-item comparison-after">
+                <span class="comparison-label">With Fova</span>
+                All faces in flattering range, no unlucky friend
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="transform-card">
+          <div class="transform-visual">
+            <div class="transform-before">
+              <span class="transform-label">Before</span>
+            </div>
+            <div class="transform-after">
+              <span class="transform-label">After ✨</span>
+            </div>
+          </div>
+          <div class="transform-content">
+            <h3>👗 OOTD with messy background</h3>
+            <div class="transform-comparison">
+              <div class="comparison-item comparison-before">
+                <span class="comparison-label">Before</span>
+                Great outfit, but background steals attention
+              </div>
+              <div class="comparison-item comparison-after">
+                <span class="comparison-label">With Fova</span>
+                Focus pulls to you — your lines, silhouette, vibe
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Use Cases Section -->
+    <section class="use-cases">
+      <div class="section-header">
+        <h2>For every kind of <span>"almost good"</span> photo</h2>
+        <p class="section-subtitle">Your everyday moments deserve to shine.</p>
+      </div>
+
+      <div class="use-cases-grid">
+        <div class="use-case-card">
+          <span class="use-case-emoji">✈️</span>
+          <h3>Travel diaries</h3>
+          <p>
+            Cloudy days, blown-out skies, harsh noon sunlight — turned into
+            scroll-stopping memories.
+          </p>
+        </div>
+        <div class="use-case-card">
+          <span class="use-case-emoji">☕</span>
+          <h3>Coffee dates & dinners</h3>
+          <p>
+            Indoor lighting is rarely your friend. One tap cleans up the mood —
+            cozy, not muddy.
+          </p>
+        </div>
+        <div class="use-case-card">
+          <span class="use-case-emoji">🌅</span>
+          <h3>Everyday moments</h3>
+          <p>
+            Desk setups, mirror pics, your dog, random sunsets. Give daily life
+            the glow it deserves.
+          </p>
+        </div>
+        <div class="use-case-card">
+          <span class="use-case-emoji">👗</span>
+          <h3>Outfits & mirror selfies</h3>
+          <p>
+            Bad angles, weird crops, backgrounds you didn't notice. Show the
+            look — not the chaos.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials" id="testimonials">
+      <div class="section-header">
+        <h2>What people are <span>saying</span></h2>
+        <p class="section-subtitle">
+          Join thousands who've rescued their camera rolls.
+        </p>
+      </div>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <p class="testimonial-text">
+            "I was literally about to delete this trip photo and now it's my
+            favorite one from the whole week."
+          </p>
+          <div class="testimonial-author">
+            <div class="author-avatar">🌸</div>
+            <div class="author-info">
+              <h4>Mia</h4>
+              <span>Age 24</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <p class="testimonial-text">
+            "I don't have the patience to edit. One tap is exactly my level of
+            commitment."
+          </p>
+          <div class="testimonial-author">
+            <div class="author-avatar">💫</div>
+            <div class="author-info">
+              <h4>Lena</h4>
+              <span>Age 26</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <p class="testimonial-text">
+            "My friends keep asking who took my photos. It's still just my
+            boyfriend. I just run them through Fova."
+          </p>
+          <div class="testimonial-author">
+            <div class="author-avatar">🌿</div>
+            <div class="author-info">
+              <h4>Zoey</h4>
+              <span>Age 23</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <p class="testimonial-text">
+            "My camera roll finally feels usable, not like a graveyard of
+            almost-good shots."
+          </p>
+          <div class="testimonial-author">
+            <div class="author-avatar">🌙</div>
+            <div class="author-info">
+              <h4>Claire</h4>
+              <span>Age 21</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq" id="faq">
+      <div class="section-header">
+        <h2>Frequently <span>asked</span></h2>
+        <p class="section-subtitle">Everything you want to know about Fova.</p>
+      </div>
+
+      <div class="faq-grid">
+        <div class="faq-item">
+          <div class="faq-question">
+            Do I need to know anything about photo editing?
+            <div class="faq-icon">+</div>
+          </div>
+          <div class="faq-answer">
+            <p>
+              Not at all! If you can pick a photo and tap once, you're good.
+              Fova is made for people who don't want to learn editing — it does
+              all the work for you.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            Will my photos look fake or heavily filtered?
+            <div class="faq-icon">+</div>
+          </div>
+          <div class="faq-answer">
+            <p>
+              The goal is the opposite. Fova is all about natural, elevated
+              results — like your photos caught better light and framing, not
+              like you hid behind a heavy filter.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            Is it only for selfies?
+            <div class="faq-icon">+</div>
+          </div>
+          <div class="faq-answer">
+            <p>
+              Not at all! It works on everything: travel photos, café shots,
+              group photos, outfits, mirror selfies, and random life moments.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            Can I use it on old photos?
+            <div class="faq-icon">+</div>
+          </div>
+          <div class="faq-answer">
+            <p>
+              Yes! In fact, it's perfect for cleaning up the "forgotten" part of
+              your camera roll — the photos you liked in the moment but never
+              felt confident enough to post.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            Is this just another filter app?
+            <div class="faq-icon">+</div>
+          </div>
+          <div class="faq-answer">
+            <p>
+              Filters usually change colors on a photo that's already okay. Fova
+              focuses on rescuing photos that don't feel okay yet — fixing light
+              and framing so they become postable.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta" id="download">
+      <div class="final-cta-content">
+        <h2>Your life is already good.</h2>
+        <p class="section-subtitle">
+          Let your photos catch up. Try Fova on the photo you almost deleted —
+          you might fall in love with it.
+        </p>
+        <a href="#" class="cta-button">
+          Download Fova Free
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-brand">
+          <div class="logo">Fova</div>
+          <p>
+            One-tap photo magic for real people. Make every snap Instagrammable.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how-it-works">How it Works</a></li>
+            <li><a href="#download">Download</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="mailto:bill@opusflame.com">Contact</a></li>
+            <li><a href="./privacy.html">Privacy</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>
+          © 2025 Fova. All rights reserved. Made with ✨ for photo lovers
+          everywhere.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      // FAQ Accordion
+      document.querySelectorAll('.faq-question').forEach(question => {
+          question.addEventListener('click', () => {
+              const item = question.parentElement;
+              const isActive = item.classList.contains('active');
+
+              // Close all items
+              document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+
+              // Open clicked item if it wasn't active
+              if (!isActive) {
+                  item.classList.add('active');
+              }
+          });
+      });
+
+      // Smooth scroll for navigation
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+          anchor.addEventListener('click', function (e) {
+              e.preventDefault();
+              const target = document.querySelector(this.getAttribute('href'));
+              if (target) {
+                  target.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start'
+                  });
+              }
+          });
+      });
+
+      // Intersection Observer for animations
+      const observerOptions = {
+          threshold: 0.1,
+          rootMargin: '0px 0px -50px 0px'
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                  entry.target.style.opacity = '1';
+                  entry.target.style.transform = 'translateY(0)';
+              }
+          });
+      }, observerOptions);
+
+      // Observe cards and sections
+      document.querySelectorAll('.problem-card, .feature-card, .transform-card, .use-case-card, .testimonial-card, .solution-step').forEach(el => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(30px)';
+          el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+          observer.observe(el);
+      });
+
+      // Parallax effect on floating shapes
+      document.addEventListener('mousemove', (e) => {
+          const shapes = document.querySelectorAll('.floating-shape');
+          const x = e.clientX / window.innerWidth;
+          const y = e.clientY / window.innerHeight;
+
+          shapes.forEach((shape, i) => {
+              const speed = (i + 1) * 10;
+              shape.style.transform = `translate(${x * speed}px, ${y * speed}px)`;
+          });
+      });
+    </script>
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015"
+      integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ=="
+      data-cf-beacon='{"version":"2024.11.0","token":"8e38a0c398f94ffc87ce2dff1f9ae0e9","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>
